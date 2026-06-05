@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전라야구 스카우팅 플랫폼</title>
+<style>
+:root{--navy:#1a2744;--navy2:#243460;--red:#c0392b;--gold:#e8a020;--green:#27ae60;--gray1:#f8f9fa;--gray2:#e9ecef;--gray3:#dee2e6;--gray4:#ced4da;--gray5:#adb5bd;--gray6:#6c757d;--gray7:#495057;--gray8:#343a40;--white:#fff;--sh1:0 1px 4px rgba(0,0,0,.1);--sh2:0 4px 16px rgba(0,0,0,.13);--sh3:0 8px 32px rgba(0,0,0,.18);--r:12px;--r2:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#eef1f6;color:var(--gray8);min-height:100vh}
+
+/* NAV */
+.nav{background:var(--navy);color:#fff;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:var(--sh2)}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.nav-logo-icon{width:34px;height:34px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:var(--navy)}
+.nav-logo-text{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.nav-logo-sub{font-size:10px;color:rgba(255,255,255,.55);margin-top:1px}
+.nav-right{display:flex;gap:6px}
+.nav-btn{background:rgba(255,255,255,.1);border:none;color:#fff;padding:6px 11px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+.nav-btn:hover{background:rgba(255,255,255,.2)}
+.nav-btn.admin-mode{background:var(--gold);color:var(--navy)}
+
+/* SCREENS */
+.screen{display:none;padding:14px 14px 88px;max-width:500px;margin:0 auto}
+.screen.active{display:block}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--gray3);display:flex;z-index:150;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 2px 5px;cursor:pointer;color:var(--gray5);font-size:10px;gap:2px;border:none;background:none;font-family:inherit;transition:.15s}
+.bnav-item.active{color:var(--navy)}
+.bnav-item .bni{font-size:21px}
+
+/* CARDS */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh1);overflow:hidden;margin-bottom:12px}
+.card-hd{padding:13px 15px;border-bottom:1px solid var(--gray2);display:flex;align-items:center;justify-content:space-between}
+.card-bd{padding:15px}
+
+/* BTN */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 16px;border-radius:var(--r2);font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:.15s}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy2)}
+.btn-red{background:var(--red);color:#fff}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-outline{background:#fff;border:1.5px solid var(--navy);color:var(--navy)}.btn-outline:hover{background:var(--navy);color:#fff}
+.btn-ghost{background:var(--gray2);color:var(--gray7)}
+.btn-sm{padding:5px 11px;font-size:11px;border-radius:6px}
+.btn-block{width:100%}
+.btn-upload{background:var(--gray1);border:2px dashed var(--gray4);color:var(--gray6);border-radius:var(--r2);padding:18px;text-align:center;cursor:pointer;transition:.15s;font-family:inherit;font-size:13px;width:100%}
+.btn-upload:hover{border-color:var(--navy);color:var(--navy)}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.b-navy{background:var(--navy);color:#fff}
+.b-red{background:var(--red);color:#fff}
+.b-gold{background:var(--gold);color:var(--navy)}
+.b-green{background:#e8f8f0;color:var(--green)}
+.b-gray{background:var(--gray2);color:var(--gray7)}
+.b-pos{background:#eaf0fb;color:var(--navy2)}
+
+/* SECTION TITLE */
+.stitle{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.stitle::before{content:'';display:block;width:3px;height:17px;background:var(--red);border-radius:2px;flex-shrink:0}
+
+/* FORM */
+.fg{margin-bottom:13px}
+.fl{font-size:12px;font-weight:700;color:var(--gray7);margin-bottom:5px;display:block}
+.fi{width:100%;padding:9px 11px;border-radius:7px;border:1.5px solid var(--gray3);font-size:13px;font-family:inherit;background:#fff;transition:.15s}
+.fi:focus{outline:none;border-color:var(--navy)}
+.fi-ta{min-height:72px;resize:vertical}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* BACK BTN */
+.back{display:flex;align-items:center;gap:5px;color:var(--navy);font-weight:700;font-size:13px;cursor:pointer;margin-bottom:12px;background:none;border:none;font-family:inherit;padding:0}
+
+/* TOAST */
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--gray8);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:700;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* MODAL */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:flex-end;justify-content:center}
+.moverlay.open{display:flex}
+.modal{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:500px;max-height:92vh;overflow-y:auto;padding:18px 15px 32px}
+.mhandle{width:38px;height:4px;background:var(--gray3);border-radius:2px;margin:0 auto 14px}
+.mtitle{font-size:17px;font-weight:800;color:var(--navy);margin-bottom:14px}
+.mclose{float:right;background:none;border:none;font-size:22px;cursor:pointer;color:var(--gray5);line-height:1}
+
+/* PHOTO UPLOAD */
+.photo-upload-wrap{position:relative;display:inline-block}
+.photo-circle{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--gray3);background:var(--gray2);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--gray5);overflow:hidden}
+.photo-circle img{width:100%;height:100%;object-fit:cover}
+.photo-edit-btn{position:absolute;bottom:2px;right:2px;width:24px;height:24px;background:var(--navy);border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;color:#fff}
+.photo-input{display:none}
+
+/* PLAYER PROFILE PHOTO */
+.pp-big{width:90px;height:90px;border-radius:16px;object-fit:cover;background:var(--gray2);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;overflow:hidden;flex-shrink:0;position:relative}
+.pp-big img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+
+/* ===================== HOME ===================== */
+.hero{background:linear-gradient(140deg,var(--navy) 0%,#1e3a6e 60%,#2a4a8a 100%);color:#fff;border-radius:var(--r);padding:22px 18px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero::before{content:'⚾';position:absolute;right:-12px;bottom:-12px;font-size:110px;opacity:.06;transform:rotate(15deg)}
+.hero-tag{background:var(--gold);color:var(--navy);font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:10px}
+.hero h1{font-size:21px;font-weight:800;line-height:1.35;margin-bottom:7px}
+.hero p{font-size:12px;color:rgba(255,255,255,.7);line-height:1.6;margin-bottom:16px}
+.hero-search{display:flex;gap:7px}
+.hero-search input{flex:1;padding:10px 13px;border-radius:8px;border:none;font-size:13px;font-family:inherit}
+.hero-search button{padding:10px 15px;background:var(--gold);border:none;border-radius:8px;font-weight:800;color:var(--navy);cursor:pointer;font-family:inherit;font-size:13px}
+
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.entry-card{background:#fff;border-radius:var(--r2);padding:15px;box-shadow:var(--sh1);cursor:pointer;border:2px solid transparent;transition:.18s;text-align:center}
+.entry-card:hover{border-color:var(--navy);transform:translateY(-2px);box-shadow:var(--sh2)}
+.entry-card .ec-i{font-size:26px;margin-bottom:7px}
+.entry-card .ec-t{font-size:13px;font-weight:800;color:var(--navy)}
+.entry-card .ec-s{font-size:11px;color:var(--gray5);margin-top:3px}
+
+/* PLAYER MINI */
+.pmini{display:flex;align-items:center;gap:11px;padding:11px 14px;cursor:pointer;transition:.12s}
+.pmini:hover{background:var(--gray1)}
+.pmini+.pmini{border-top:1px solid var(--gray2)}
+.pmini-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--navy);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0;overflow:hidden}
+.pmini-photo img{width:100%;height:100%;object-fit:cover}
+.pmini-info{flex:1;min-width:0}
+.pmini-name{font-size:14px;font-weight:700}
+.pmini-sub{font-size:11px;color:var(--gray5);margin-top:2px}
+.pmini-stat{font-size:12px;font-weight:700;color:var(--red);white-space:nowrap}
+
+/* ===================== PLAYERS ===================== */
+.filter-bar{background:#fff;border-radius:var(--r2);padding:11px;margin-bottom:11px;box-shadow:var(--sh1)}
+.fl-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.fl-row::-webkit-scrollbar{display:none}
+.fl-lbl{font-size:11px;color:var(--gray5);font-weight:700;margin-bottom:5px}
+.chip{flex-shrink:0;padding:5px 12px;border-radius:20px;border:1.5px solid var(--gray3);background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--gray6);transition:.12s;font-family:inherit}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.pcard{background:#fff;border-radius:var(--r);box-shadow:var(--sh1);overflow:hidden;margin-bottom:9px;cursor:pointer;transition:.15s}
+.pcard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.pcard-inner{padding:13px 14px;display:flex;gap:13px;align-items:center}
+.pcard-photo{width:62px;height:62px;border-radius:12px;object-fit:cover;background:var(--navy);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;flex-shrink:0;overflow:hidden}
+.pcard-photo img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.pcard-info{flex:1;min-width:0}
+.pcard-name{font-size:16px;font-weight:800;margin-bottom:2px}
+.pcard-meta{font-size:11px;color:var(--gray5);margin-bottom:7px}
+.pcard-stats{display:flex;gap:6px;flex-wrap:wrap}
+.sp{background:var(--gray1);padding:3px 8px;border-radius:5px;font-size:11px;font-weight:700;color:var(--navy)}
+.sp-h{background:#fef0ec;color:var(--red)}
+.hbtn{background:none;border:none;font-size:22px;cursor:pointer;flex-shrink:0;transition:.2s}
+.hbtn:hover{transform:scale(1.2)}
+
+/* ===================== PLAYER DETAIL ===================== */
+.pd-header{background:linear-gradient(140deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:18px 15px;border-radius:var(--r);margin-bottom:12px}
+.pd-top{display:flex;gap:15px;align-items:flex-start;margin-bottom:15px}
+.pd-name{font-size:21px;font-weight:800}
+.pd-school{font-size:13px;opacity:.75;margin-top:3px}
+.pd-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.pd-badges .badge{background:rgba(255,255,255,.18);color:#fff}
+.phys-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.phys-item{background:rgba(255,255,255,.1);border-radius:8px;padding:9px;text-align:center}
+.phys-lbl{font-size:10px;opacity:.65;margin-bottom:3px}
+.phys-val{font-size:15px;font-weight:800}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.sbox{background:var(--gray1);border-radius:9px;padding:11px;text-align:center}
+.sbox-lbl{font-size:10px;color:var(--gray5);margin-bottom:5px}
+.sbox-val{font-size:19px;font-weight:800;color:var(--navy)}
+.sbox-unit{font-size:10px;color:var(--gray5)}
+.sbox-h .sbox-val{color:var(--red)}
+
+/* VIDEO CARDS */
+.vcard{background:#fff;border-radius:var(--r2);overflow:hidden;margin-bottom:9px;box-shadow:var(--sh1)}
+.vthumb{background:#0f0f1a;height:150px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden}
+.vthumb iframe{width:100%;height:100%;border:none;position:absolute;inset:0}
+.vthumb-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+.vplay{width:54px;height:54px;background:rgba(255,255,255,.92);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;transition:.2s}
+.vthumb:hover .vplay{transform:scale(1.1)}
+.vdate{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;padding:2px 7px;border-radius:4px}
+.vy-label{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:700}
+.vinfo{padding:10px 12px}
+.vtitle{font-size:13px;font-weight:700;margin-bottom:6px}
+.vtags{display:flex;gap:5px;flex-wrap:wrap}
+.vtag{background:#fef0ec;color:var(--red);font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px}
+
+/* ===================== COACH VIEW ===================== */
+.coach-hd{background:linear-gradient(140deg,var(--navy),var(--navy2));color:#fff;padding:15px;border-radius:var(--r);margin-bottom:12px;display:flex;gap:13px;align-items:center}
+.coach-photo-wrap{position:relative}
+.coach-photo{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;border:2px solid rgba(255,255,255,.3)}
+.coach-photo img{width:100%;height:100%;object-fit:cover}
+
+/* ===================== SCHOOL ===================== */
+.scard{background:#fff;border-radius:var(--r);box-shadow:var(--sh1);overflow:hidden;margin-bottom:12px;cursor:pointer;transition:.15s}
+.scard:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.scard-hd{padding:13px 15px;background:linear-gradient(140deg,var(--navy),var(--navy2));color:#fff;display:flex;gap:12px;align-items:center}
+.slogo{width:46px;height:46px;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}
+.slogo img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.scard-name{font-size:15px;font-weight:800}
+.scard-sub{font-size:11px;opacity:.7;margin-top:2px}
+.scard-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:11px 14px}
+.si{}.si-l{font-size:10px;color:var(--gray5);font-weight:600;margin-bottom:2px}.si-v{font-size:13px;font-weight:700}
+.fac-row{padding:0 14px 11px;display:flex;flex-wrap:wrap;gap:5px}
+.fac-t{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600}
+.fac-y{background:#e8f8f0;color:var(--green)}
+.fac-n{background:var(--gray2);color:var(--gray5);text-decoration:line-through}
+
+/* COMPARE */
+.cmp-sel{background:#fff;border-radius:var(--r2);padding:12px;margin-bottom:11px;box-shadow:var(--sh1)}
+.cmp-row-sel{display:flex;gap:8px;align-items:center}
+.cmp-row-sel select{flex:1;padding:8px 10px;border-radius:6px;border:1.5px solid var(--gray3);font-size:13px;font-family:inherit;background:#fff;cursor:pointer}
+.cmp-vs{font-weight:800;color:var(--gray5);font-size:13px}
+.cmp-table{background:#fff;border-radius:var(--r);box-shadow:var(--sh1);overflow:hidden;margin-bottom:11px}
+.cmp-th{display:grid;grid-template-columns:90px 1fr 1fr;background:var(--navy);color:#fff;font-size:12px;font-weight:700}
+.cmp-th>div,.cmp-r>div{padding:9px 11px}
+.cmp-r{display:grid;grid-template-columns:90px 1fr 1fr;border-bottom:1px solid var(--gray2);font-size:12px}
+.cmp-r:last-child{border-bottom:none}
+.cmp-r:nth-child(even){background:var(--gray1)}
+.cmp-lbl{color:var(--gray6);font-weight:600;font-size:11px}
+
+/* SCHOOL DETAIL */
+.sdh{background:linear-gradient(140deg,var(--navy),var(--navy2));color:#fff;padding:18px 15px;border-radius:var(--r);margin-bottom:12px}
+.sdh-logo{width:58px;height:58px;border-radius:13px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:11px;overflow:hidden}
+.sdh-logo img{width:100%;height:100%;object-fit:cover;border-radius:11px}
+.sdh-name{font-size:21px;font-weight:800}
+.sdh-meta{font-size:12px;opacity:.7;margin-top:4px}
+.sdh-stats{display:flex;gap:22px;margin-top:13px}
+.sdh-s{text-align:center}.sdh-sv{font-size:19px;font-weight:800}.sdh-sl{font-size:10px;opacity:.65;margin-top:2px}
+
+/* COACH PROFILE CARD */
+.coach-profile-card{background:#fff;border-radius:var(--r);box-shadow:var(--sh1);overflow:hidden;margin-bottom:10px}
+.cp-top{padding:14px 15px;display:flex;gap:14px;align-items:flex-start}
+.cp-photo{width:70px;height:70px;border-radius:14px;object-fit:cover;background:var(--navy2);display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;font-weight:800;flex-shrink:0;overflow:hidden}
+.cp-photo img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.cp-name{font-size:16px;font-weight:800;margin-bottom:3px}
+.cp-role{font-size:12px;color:var(--gray5);margin-bottom:6px}
+.cp-career{border-top:1px solid var(--gray2);padding:12px 15px}
+.cp-career-title{font-size:11px;font-weight:700;color:var(--gray6);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.career-item{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start}
+.career-item:last-child{margin-bottom:0}
+.career-dot{width:8px;height:8px;border-radius:50%;background:var(--navy);margin-top:4px;flex-shrink:0}
+.career-yr{font-size:11px;color:var(--gray5);white-space:nowrap;min-width:70px;margin-top:1px}
+.career-desc{font-size:13px;font-weight:600;line-height:1.5}
+
+/* ===================== QA ===================== */
+.qa-item{background:#fff;border-radius:var(--r2);margin-bottom:9px;box-shadow:var(--sh1);overflow:hidden}
+.qa-q{padding:13px 14px}
+.qa-qh{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.qa-qt{font-size:14px;font-weight:700;margin-bottom:4px}
+.qa-qm{font-size:11px;color:var(--gray5)}
+.qa-a{padding:11px 14px;background:#f4f6fb;border-top:1px solid var(--gray2)}
+.qa-ah{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.qa-aschool{font-size:12px;font-weight:700;color:var(--navy)}
+.qa-atext{font-size:13px;color:var(--gray7);line-height:1.65}
+
+/* ===================== ADMIN ===================== */
+.adm-hd{background:linear-gradient(140deg,#1e1060,#2d1882);color:#fff;padding:15px;border-radius:var(--r);margin-bottom:12px}
+.adm-badge{background:var(--gold);color:var(--navy);font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:7px}
+.adm-title{font-size:17px;font-weight:800}
+.adm-sub{font-size:11px;opacity:.65;margin-top:3px}
+.adm-tabs{display:flex;gap:4px;margin-bottom:14px;background:#fff;padding:5px;border-radius:var(--r2);box-shadow:var(--sh1)}
+.adm-tab{flex:1;padding:7px 4px;border-radius:6px;border:none;font-size:11px;font-weight:700;cursor:pointer;background:none;color:var(--gray6);font-family:inherit;transition:.12s;text-align:center}
+.adm-tab.on{background:var(--navy);color:#fff}
+.adm-panel{display:none}.adm-panel.on{display:block}
+
+/* TOGGLE */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;background:var(--gray1);padding:9px 12px;border-radius:8px}
+.toggle-lbl{font-size:13px;font-weight:600}
+.tog{width:42px;height:23px;background:var(--gray3);border-radius:12px;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.tog.on{background:var(--green)}
+.tog::after{content:'';position:absolute;width:17px;height:17px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.18s;box-shadow:var(--sh1)}
+.tog.on::after{left:22px}
+.fac-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+
+/* ADMIN PLAYER ROW */
+.ap-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray2)}
+.ap-row:last-child{border-bottom:none}
+.ap-num{width:28px;height:28px;background:var(--navy);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.ap-photo{width:36px;height:36px;border-radius:8px;object-fit:cover;background:var(--gray2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--gray6);overflow:hidden;flex-shrink:0}
+.ap-photo img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.ap-info{flex:1;min-width:0}
+.ap-name{font-size:13px;font-weight:700}
+.ap-meta{font-size:11px;color:var(--gray5);margin-top:1px}
+.ap-btns{display:flex;gap:5px}
+
+/* DIVIDER */
+.div{height:1px;background:var(--gray2);margin:14px 0}
+
+@media(min-width:540px){.screen{max-width:540px}.stats-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="nav-logo" onclick="goS('home')">
+    <div class="nav-logo-icon">⚾</div>
+    <div>
+      <div class="nav-logo-text">전라야구</div>
+      <div class="nav-logo-sub">스카우팅 플랫폼</div>
+    </div>
+  </a>
+  <div class="nav-right">
+    <button class="nav-btn" onclick="goS('coach')">감독·스카우트</button>
+    <button class="nav-btn admin-mode" onclick="goS('admin')">⚙ 관리자</button>
+  </div>
+</nav>
+
+<!-- ===== HOME ===== -->
+<div class="screen active" id="s-home">
+  <div class="hero">
+    <div class="hero-tag">전라도 야구 유망주 발굴</div>
+    <h1>중·고·대 선수를<br>한눈에 찾아보세요</h1>
+    <p>선수 기록·영상·신체 정보와 학교 환경을<br>통합 제공하는 야구 스카우팅 플랫폼</p>
+    <div class="hero-search">
+      <input type="text" id="heroQ" placeholder="선수 이름, 학교, 포지션…">
+      <button onclick="goS('players')">검색</button>
+    </div>
+  </div>
+  <div class="entry-grid">
+    <div class="entry-card" onclick="goS('players')"><div class="ec-i">🏃</div><div class="ec-t">선수 찾기</div><div class="ec-s">지역·포지션 필터</div></div>
+    <div class="entry-card" onclick="goS('coach')"><div class="ec-i">📋</div><div class="ec-t">감독·스카우트</div><div class="ec-s">관심 선수 관리</div></div>
+    <div class="entry-card" onclick="goS('schools')"><div class="ec-i">🏫</div><div class="ec-t">학교 정보</div><div class="ec-s">시설·환경 비교</div></div>
+    <div class="entry-card" onclick="goS('qa')"><div class="ec-i">💬</div><div class="ec-t">진학 Q&A</div><div class="ec-s">학부모 커뮤니티</div></div>
+  </div>
+  <div class="stitle">최근 등록 유망주</div>
+  <div class="card" id="homeRecent"></div>
+  <div class="stitle" style="margin-top:14px">주목 학교</div>
+  <div id="homeFeatured"></div>
+</div>
+
+<!-- ===== PLAYERS ===== -->
+<div class="screen" id="s-players">
+  <div class="stitle">선수 목록</div>
+  <div class="filter-bar">
+    <div class="fl-lbl">지역</div><div class="fl-row" id="fReg"></div>
+    <div style="height:8px"></div>
+    <div class="fl-lbl">포지션</div><div class="fl-row" id="fPos"></div>
+    <div style="height:8px"></div>
+    <div class="fl-lbl">학교급</div><div class="fl-row" id="fGrd"></div>
+  </div>
+  <div id="playerList"></div>
+</div>
+
+<!-- ===== PLAYER DETAIL ===== -->
+<div class="screen" id="s-pd">
+  <button class="back" onclick="goBack()">← 목록으로</button>
+  <div id="pdContent"></div>
+</div>
+
+<!-- ===== COACH ===== -->
+<div class="screen" id="s-coach">
+  <div class="coach-hd">
+    <div class="coach-photo-wrap">
+      <div class="coach-photo" id="coachNavPhoto"><span>👨‍💼</span></div>
+    </div>
+    <div>
+      <div style="font-size:15px;font-weight:800">김태훈 감독</div>
+      <div style="font-size:11px;opacity:.7;margin-top:2px">광주 동성고등학교</div>
+      <div style="margin-top:5px"><span class="badge b-gold" id="favCount">관심 선수 0명</span></div>
+    </div>
+  </div>
+  <div class="stitle">관심 선수</div>
+  <div id="favList"></div>
+  <div style="height:16px"></div>
+  <div class="stitle">포지션별 검색</div>
+  <div class="filter-bar"><div class="fl-row" id="cPos"></div></div>
+  <div id="cSearchResult"></div>
+</div>
+
+<!-- ===== SCHOOLS ===== -->
+<div class="screen" id="s-schools">
+  <div class="stitle">학교 비교</div>
+  <div class="cmp-sel">
+    <div class="cmp-row-sel">
+      <select id="cmpA" onchange="renderCmp()"><option value="">학교 선택</option></select>
+      <span class="cmp-vs">VS</span>
+      <select id="cmpB" onchange="renderCmp()"><option value="">학교 선택</option></select>
+    </div>
+  </div>
+  <div id="cmpResult"></div>
+  <div class="stitle">전체 학교</div>
+  <div id="schoolList"></div>
+</div>
+
+<!-- ===== SCHOOL DETAIL ===== -->
+<div class="screen" id="s-sd">
+  <button class="back" onclick="goBack()">← 학교 목록</button>
+  <div id="sdContent"></div>
+</div>
+
+<!-- ===== QA ===== -->
+<div class="screen" id="s-qa">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div class="stitle" style="margin-bottom:0">진학 Q&A</div>
+    <button class="btn btn-primary btn-sm" onclick="openQAModal()">✏️ 질문하기</button>
+  </div>
+  <div id="qaList"></div>
+</div>
+
+<!-- ===== ADMIN ===== -->
+<div class="screen" id="s-admin">
+  <div class="adm-hd">
+    <div class="adm-badge">학교 관리자 모드</div>
+    <div class="adm-title">광주 동성고등학교</div>
+    <div class="adm-sub">감독·코치 전용 · 데모: 로그인 없이 진입</div>
+  </div>
+  <div class="adm-tabs">
+    <button class="adm-tab on" onclick="admTab('info',this)">학교 정보</button>
+    <button class="adm-tab" onclick="admTab('staff',this)">코칭스태프</button>
+    <button class="adm-tab" onclick="admTab('players',this)">선수 관리</button>
+    <button class="adm-tab" onclick="admTab('qa',this)">Q&A 답변</button>
+  </div>
+
+  <!-- INFO -->
+  <div class="adm-panel on" id="adm-info">
+    <div class="card"><div class="card-bd">
+      <div class="stitle">학교 로고·사진</div>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+        <div style="width:70px;height:70px;border-radius:13px;background:var(--gray2);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;border:2px solid var(--gray3)" id="schoolLogoPreview">🔵</div>
+        <div>
+          <input type="file" accept="image/*" id="schoolLogoInput" style="display:none" onchange="previewImg(this,'schoolLogoPreview')">
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('schoolLogoInput').click()">📷 로고 업로드</button>
+          <div style="font-size:11px;color:var(--gray5);margin-top:5px">PNG, JPG 권장</div>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">학교 소개</label><textarea class="fi fi-ta" id="aIntro">1957년 창단. 전라남도 야구의 명문. 광주 동구 소재. 전국대회 우승 10회.</textarea></div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">월 회비</label><input class="fi" value="30만원" id="aFee"></div>
+        <div class="fg"><label class="fl">선수단 규모</label><input class="fi" value="42명" id="aSize"></div>
+      </div>
+      <div class="fg"><label class="fl">주요 성적</label><textarea class="fi fi-ta" style="min-height:56px" id="aRecord">2024 황금사자기 8강 / 2024 청룡기 준우승 / 2023 봉황대기 우승</textarea></div>
+      <div class="fg"><label class="fl">진학 실적</label><textarea class="fi fi-ta" id="aPromo">2024: 고려대 2, 연세대 1, KIA 1명 지명
+2023: 성균관대 1, 한양대 2, 두산 2명 지명
+2022: 연세대 1, 경희대 2, 한화 1명 지명</textarea></div>
+    </div></div>
+    <div class="card"><div class="card-bd">
+      <div class="stitle">시설 현황</div>
+      <div class="fac-grid">
+        <div class="toggle-wrap"><span class="toggle-lbl">전용 야구장</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-wrap"><span class="toggle-lbl">실내 연습장</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-wrap"><span class="toggle-lbl">웨이트 시설</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-wrap"><span class="toggle-lbl">기숙사</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-wrap"><span class="toggle-lbl">불펜 마운드</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-wrap"><span class="toggle-lbl">피칭머신</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-wrap"><span class="toggle-lbl">트레이너 상주</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-wrap"><span class="toggle-lbl">영양사 배치</span><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+    </div></div>
+    <button class="btn btn-primary btn-block" onclick="toast('✅ 학교 정보가 저장되었습니다!')">💾 저장하기</button>
+  </div>
+
+  <!-- STAFF -->
+  <div class="adm-panel" id="adm-staff">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+      <button class="btn btn-red btn-sm" onclick="openAddStaffModal()">+ 스태프 추가</button>
+    </div>
+    <div id="admStaffList"></div>
+  </div>
+
+  <!-- PLAYERS -->
+  <div class="adm-panel" id="adm-players">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+      <button class="btn btn-red btn-sm" onclick="openAddPlayerModal()">+ 선수 등록</button>
+    </div>
+    <div class="card"><div class="card-bd" id="admPlayerList"></div></div>
+  </div>
+
+  <!-- QA -->
+  <div class="adm-panel" id="adm-qa">
+    <div id="admQAList"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="bnav-item active" id="bn-home" onclick="goS('home')"><span class="bni">🏠</span><span>홈</span></button>
+  <button class="bnav-item" id="bn-players" onclick="goS('players')"><span class="bni">🏃</span><span>선수</span></button>
+  <button class="bnav-item" id="bn-schools" onclick="goS('schools')"><span class="bni">🏫</span><span>학교</span></button>
+  <button class="bnav-item" id="bn-qa" onclick="goS('qa')"><span class="bni">💬</span><span>Q&A</span></button>
+  <button class="bnav-item" id="bn-admin" onclick="goS('admin')"><span class="bni">⚙️</span><span>관리</span></button>
+</nav>
+
+<!-- MODALS -->
+<div class="moverlay" id="qaModal" onclick="closeMod('qaModal',event)">
+  <div class="modal">
+    <div class="mhandle"></div><button class="mclose" onclick="closeMod('qaModal')">✕</button>
+    <div class="mtitle">진학 질문 작성</div>
+    <div class="fg"><label class="fl">관련 학교</label><select class="fi" id="qaSchool"></select></div>
+    <div class="fg"><label class="fl">제목</label><input class="fi" id="qaTitle" placeholder="궁금한 점을 입력하세요"></div>
+    <div class="fg"><label class="fl">내용</label><textarea class="fi fi-ta" id="qaBody" placeholder="자세히 적어주시면 더 좋은 답변을 받을 수 있어요"></textarea></div>
+    <button class="btn btn-primary btn-block" onclick="submitQA()">질문 등록</button>
+  </div>
+</div>
+
+<div class="moverlay" id="addPlayerModal" onclick="closeMod('addPlayerModal',event)">
+  <div class="modal">
+    <div class="mhandle"></div><button class="mclose" onclick="closeMod('addPlayerModal')">✕</button>
+    <div class="mtitle">선수 등록</div>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+      <div style="position:relative">
+        <div style="width:72px;height:72px;border-radius:14px;background:var(--gray2);display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;border:2px solid var(--gray3)" id="npPhotoPreview">📷</div>
+        <div style="position:absolute;bottom:2px;right:2px;width:22px;height:22px;background:var(--navy);border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;color:#fff" onclick="document.getElementById('npPhotoInput').click()">✏️</div>
+        <input type="file" accept="image/*" id="npPhotoInput" style="display:none" onchange="previewImg(this,'npPhotoPreview')">
+      </div>
+      <div style="font-size:12px;color:var(--gray5);line-height:1.6">선수 프로필 사진<br>JPG, PNG (최대 5MB)</div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">이름</label><input class="fi" id="npName" placeholder="홍길동"></div>
+      <div class="fg"><label class="fl">등번호</label><input class="fi" id="npNum" placeholder="18"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">포지션</label><select class="fi" id="npPos"><option>투수</option><option>포수</option><option>내야수</option><option>외야수</option></select></div>
+      <div class="fg"><label class="fl">학년</label><select class="fi" id="npGrade"><option>고1</option><option>고2</option><option>고3</option><option>중1</option><option>중2</option><option>중3</option></select></div>
+    </div>
+    <div class="fr3">
+      <div class="fg"><label class="fl">키(cm)</label><input class="fi" id="npH" placeholder="180"></div>
+      <div class="fg"><label class="fl">몸무게(kg)</label><input class="fi" id="npW" placeholder="75"></div>
+      <div class="fg"><label class="fl">투타</label><select class="fi" id="npBat"><option>우투우타</option><option>우투좌타</option><option>좌투좌타</option><option>좌투우타</option></select></div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="addPlayer()">등록하기</button>
+  </div>
+</div>
+
+<div class="moverlay" id="addVideoModal" onclick="closeMod('addVideoModal',event)">
+  <div class="modal">
+    <div class="mhandle"></div><button class="mclose" onclick="closeMod('addVideoModal')">✕</button>
+    <div class="mtitle">영상 추가</div>
+    <div class="fg"><label class="fl">YouTube 링크 또는 동영상 URL</label><input class="fi" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..."></div>
+    <div class="fg"><label class="fl">영상 제목</label><input class="fi" id="videoTitle" placeholder="2024 청룡기 등판 영상"></div>
+    <div class="fg"><label class="fl">스탯 태그 (쉼표로 구분)</label><input class="fi" id="videoTags" placeholder="최고구속 143km, 7이닝 2실점"></div>
+    <div class="fg"><label class="fl">날짜</label><input class="fi" id="videoDate" placeholder="24.09" type="text"></div>
+    <button class="btn btn-primary btn-block" onclick="addVideo()">영상 등록</button>
+  </div>
+</div>
+
+<div class="moverlay" id="addStaffModal" onclick="closeMod('addStaffModal',event)">
+  <div class="modal">
+    <div class="mhandle"></div><button class="mclose" onclick="closeMod('addStaffModal')">✕</button>
+    <div class="mtitle">코칭스태프 추가</div>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+      <div style="position:relative">
+        <div style="width:72px;height:72px;border-radius:50%;background:var(--gray2);display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;border:2px solid var(--gray3)" id="nsPhotoPreview">👤</div>
+        <div style="position:absolute;bottom:2px;right:2px;width:22px;height:22px;background:var(--navy);border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;color:#fff" onclick="document.getElementById('nsPhotoInput').click()">✏️</div>
+        <input type="file" accept="image/*" id="nsPhotoInput" style="display:none" onchange="previewImg(this,'nsPhotoPreview')">
+      </div>
+      <div style="font-size:12px;color:var(--gray5);line-height:1.6">프로필 사진 업로드<br>JPG, PNG</div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">이름</label><input class="fi" id="nsName" placeholder="홍길동"></div>
+      <div class="fg"><label class="fl">직책</label><select class="fi" id="nsRole"><option>감독</option><option>수석코치</option><option>투수코치</option><option>타격코치</option><option>수비코치</option><option>트레이너</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">경력 (줄바꿈으로 구분, 예: 2010~2015 | 프로구단명)</label><textarea class="fi fi-ta" id="nsCareer" placeholder="2010~2015 | KIA 타이거즈 선수&#10;2015~2020 | 전남드래곤즈 코치&#10;2020~현재 | 동성고 감독"></textarea></div>
+    <button class="btn btn-primary btn-block" onclick="addStaff()">등록하기</button>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ============ DATA ============
+const players = [
+  {id:1,name:'박준서',school:'광주 동성고',schoolId:1,pos:'투수',grade:'고3',region:'광주',num:18,h:184,w:80,bat:'우투우타',hl:'최고구속 143km',photo:null,
+   s24:{era:'1.82',k:87,speed:143,ip:'72.1'},
+   videos:[{id:1,url:'',ytId:'',title:'2024 황금사자기 vs 경북고 완봉승',tags:['최고구속 143km','K/9 10.8','변화구 장착'],date:'24.09'},{id:2,url:'',ytId:'',title:'2024 청룡기 준결승 등판',tags:['7이닝 2실점','직구 평균 141km'],date:'24.08'}]},
+  {id:2,name:'이도윤',school:'전주 신흥고',schoolId:2,pos:'유격수',grade:'고3',region:'전주',num:6,h:178,w:72,bat:'우투우타',hl:'타율 .385',photo:null,
+   s24:{avg:'.385',hr:8,rbi:42,ops:'1.024'},
+   videos:[{id:3,url:'',ytId:'',title:'2024 청룡기 결승 역전 3점 홈런',tags:['타구속도 148km','비거리 110m'],date:'24.08'}]},
+  {id:3,name:'최현우',school:'목포 덕인고',schoolId:3,pos:'포수',grade:'고2',region:'목포',num:2,h:180,w:85,bat:'우투우타',hl:'도루저지율 62%',photo:null,
+   s24:{avg:'.298',cs:'62%',pb:2,rbi:31},
+   videos:[{id:4,url:'',ytId:'',title:'강견 도루 저지 연속 하이라이트',tags:['팝타임 1.83s','어깨 강함'],date:'24.09'}]},
+  {id:4,name:'정민재',school:'광주 동성고',schoolId:1,pos:'외야수',grade:'고3',region:'광주',num:7,h:176,w:74,bat:'좌투좌타',hl:'타율 .351',photo:null,
+   s24:{avg:'.351',hr:5,rbi:38,sb:18},
+   videos:[{id:5,url:'',ytId:'',title:'중견수 다이빙 캐치 하이라이트',tags:['수비범위 넓음','발 빠름'],date:'24.08'}]},
+  {id:5,name:'김성준',school:'순천 효천고',schoolId:4,pos:'투수',grade:'고2',region:'순천',num:11,h:182,w:78,bat:'우투우타',hl:'최고구속 139km',photo:null,
+   s24:{era:'2.15',k:68,speed:139,ip:'59.2'},
+   videos:[{id:6,url:'',ytId:'',title:'2024 대통령배 8강 등판',tags:['최고구속 139km','볼넷 적음'],date:'24.10'}]},
+  {id:6,name:'오재현',school:'전주 신흥고',schoolId:2,pos:'1루수',grade:'고3',region:'전주',num:33,h:185,w:90,bat:'좌투우타',hl:'홈런 11개',photo:null,
+   s24:{avg:'.328',hr:11,rbi:55,ops:'1.089'},
+   videos:[{id:7,url:'',ytId:'',title:'2024 황금사자기 결승 2타점 2루타',tags:['타구속도 156km','장타력'],date:'24.09'}]},
+  {id:7,name:'윤태양',school:'광주 진흥고',schoolId:5,pos:'3루수',grade:'고1',region:'광주',num:5,h:174,w:68,bat:'우투우타',hl:'타율 .312',photo:null,
+   s24:{avg:'.312',hr:3,rbi:22,sb:9},
+   videos:[{id:8,url:'',ytId:'',title:'루키 시즌 하이라이트',tags:['수비 안정감','선구안 좋음'],date:'24.07'}]},
+  {id:8,name:'한지훈',school:'여수 돌산고',schoolId:6,pos:'투수',grade:'고3',region:'여수',num:1,h:183,w:79,bat:'우투우타',hl:'최고구속 141km',photo:null,
+   s24:{era:'2.43',k:79,speed:141,ip:'65.1'},
+   videos:[{id:9,url:'',ytId:'',title:'2024 봉황대기 준결승 등판',tags:['최고구속 141km','완급 조절'],date:'24.08'}]},
+  {id:9,name:'신동훈',school:'목포 덕인고',schoolId:3,pos:'2루수',grade:'고2',region:'목포',num:4,h:172,w:66,bat:'우투좌타',hl:'타율 .341',photo:null,
+   s24:{avg:'.341',hr:2,rbi:29,sb:22},
+   videos:[{id:10,url:'',ytId:'',title:'번트·도루·진루타 하이라이트',tags:['발야구','출루율 .440'],date:'24.09'}]},
+  {id:10,name:'임준혁',school:'순천 효천고',schoolId:4,pos:'중견수',grade:'고3',region:'순천',num:8,h:179,w:73,bat:'우투우타',hl:'타율 .327',photo:null,
+   s24:{avg:'.327',hr:6,rbi:41,sb:15},
+   videos:[{id:11,url:'',ytId:'',title:'외야 다이빙·펜스 캐치 모음',tags:['수비범위 최상','어깨 강함'],date:'24.08'}]}
+];
+
+const schools = [
+  {id:1,name:'광주 동성고등학교',emoji:'🔵',region:'광주광역시 동구',founded:1957,coach:'김태훈',coachCnt:3,playerCnt:42,fee:'30만원',fee_n:30,intro:'전라남도 야구 명문. 전국대회 우승 10회.',record:'2024 황금사자기 8강 / 2024 청룡기 준우승 / 2023 봉황대기 우승',promo:'2024: 고려대·연세대, KIA 1명 지명\n2023: 성균관대·한양대, 두산 2명 지명',trainer:true,nutr:false,fac:{stadium:true,indoor:true,weight:true,dorm:true,bullpen:true,pitching:true},
+   logo:null,
+   staff:[
+    {id:1,name:'김태훈',role:'감독',photo:null,career:[{yr:'2005~2012',desc:'LG 트윈스 내야수 활동'},{yr:'2012~2018',desc:'광주 일고 코치'},{yr:'2018~현재',desc:'광주 동성고 감독'}]},
+    {id:2,name:'박도현',role:'수석코치',photo:null,career:[{yr:'2003~2010',desc:'KIA 타이거즈 투수'},{yr:'2010~2018',desc:'전남고 투수코치'},{yr:'2018~현재',desc:'동성고 수석코치'}]},
+    {id:3,name:'이상호',role:'타격코치',photo:null,career:[{yr:'2000~2009',desc:'롯데 자이언츠 외야수'},{yr:'2009~2017',desc:'사회인 야구 코치'},{yr:'2017~현재',desc:'동성고 타격코치'}]},
+   ]},
+  {id:2,name:'전주 신흥고등학교',emoji:'🟡',region:'전라북도 전주시',founded:1962,coach:'박상철',coachCnt:2,playerCnt:38,fee:'25만원',fee_n:25,intro:'전라북도 대표 야구 명문. 꾸준한 프로 배출.',record:'2024 봉황대기 우승 / 2024 대통령배 4강',promo:'2024: 서울대·중앙대, 삼성 2명 지명\n2023: 연세대·건국대, 롯데 1명 지명',trainer:true,nutr:true,fac:{stadium:true,indoor:true,weight:true,dorm:true,bullpen:true,pitching:true},
+   logo:null,
+   staff:[
+    {id:4,name:'박상철',role:'감독',photo:null,career:[{yr:'2001~2010',desc:'한화 이글스 투수'},{yr:'2010~2020',desc:'전주고 투수코치'},{yr:'2020~현재',desc:'전주 신흥고 감독'}]},
+    {id:5,name:'정재원',role:'코치',photo:null,career:[{yr:'2005~2015',desc:'SK 와이번스 내야수'},{yr:'2015~현재',desc:'신흥고 수비코치'}]},
+   ]},
+  {id:3,name:'목포 덕인고등학교',emoji:'🟢',region:'전라남도 목포시',founded:1975,coach:'이상민',coachCnt:2,playerCnt:28,fee:'20만원',fee_n:20,intro:'목포 지역 유일 야구 특성화고. 수비 중심 팀 컬러.',record:'2024 목포시장기 우승 / 2024 전남지사기 준우승',promo:'2023: 동국대·경희대 진학\n2022: 서울시립대 1, KT 1명 지명',trainer:false,nutr:false,fac:{stadium:false,indoor:true,weight:true,dorm:true,bullpen:true,pitching:false},
+   logo:null,
+   staff:[
+    {id:6,name:'이상민',role:'감독',photo:null,career:[{yr:'2002~2011',desc:'두산 베어스 포수'},{yr:'2011~2019',desc:'사회인팀 감독'},{yr:'2019~현재',desc:'목포 덕인고 감독'}]},
+   ]},
+  {id:4,name:'순천 효천고등학교',emoji:'🟠',region:'전라남도 순천시',founded:1988,coach:'정덕수',coachCnt:2,playerCnt:24,fee:'22만원',fee_n:22,intro:'순천·여수권 최강. 투수 육성 특화.',record:'2024 대통령배 8강 / 2023 청룡기 16강',promo:'2024: 성균관대 1, 두산 1명 지명\n2023: 한양대 2',trainer:true,nutr:false,fac:{stadium:false,indoor:true,weight:false,dorm:false,bullpen:true,pitching:true},
+   logo:null,
+   staff:[
+    {id:7,name:'정덕수',role:'감독',photo:null,career:[{yr:'1998~2007',desc:'삼성 라이온즈 투수'},{yr:'2007~2016',desc:'고교 투수코치'},{yr:'2016~현재',desc:'효천고 감독'}]},
+   ]},
+  {id:5,name:'광주 진흥고등학교',emoji:'🔴',region:'광주광역시 북구',founded:2001,coach:'윤길주',coachCnt:1,playerCnt:18,fee:'18만원',fee_n:18,intro:'광주 신흥 강팀. 빠른 성장세.',record:'2024 광주시장기 우승',promo:'2023: 조선대 1',trainer:false,nutr:false,fac:{stadium:false,indoor:false,weight:true,dorm:false,bullpen:true,pitching:true},
+   logo:null,
+   staff:[
+    {id:8,name:'윤길주',role:'감독',photo:null,career:[{yr:'2005~2014',desc:'독립리그 투수'},{yr:'2014~현재',desc:'광주 진흥고 감독 겸 코치'}]},
+   ]},
+  {id:6,name:'여수 돌산고등학교',emoji:'⚪',region:'전라남도 여수시',founded:1995,coach:'강민수',coachCnt:2,playerCnt:20,fee:'20만원',fee_n:20,intro:'여수 지역 대표팀. 투수·타자 균형 성장.',record:'2024 봉황대기 8강 / 2023 전남지사기 우승',promo:'2024: 전남대 2, KIA 1명 지명',trainer:true,nutr:false,fac:{stadium:false,indoor:true,weight:true,dorm:true,bullpen:true,pitching:true},
+   logo:null,
+   staff:[
+    {id:9,name:'강민수',role:'감독',photo:null,career:[{yr:'2003~2013',desc:'넥센 히어로즈 외야수'},{yr:'2013~현재',desc:'여수 돌산고 감독'}]},
+   ]}
+];
+
+const qaData = [
+  {id:1,schoolId:1,schoolName:'동성고',cat:'입학',title:'동성고 야구부 입단 기준이 궁금합니다',body:'중학교 2학년 아이인데요, 트라이아웃 일정과 기준이 궁금합니다.',author:'야구맘_광주',date:'2024-11-08',ans:'매년 12월 트라이아웃을 진행합니다. 체력 테스트와 야구 기본기 평가로 선발하며, 학교 성적과는 무관합니다. 자세한 일정은 공식 연락처로 문의 주세요.',ansDate:'2024-11-09'},
+  {id:2,schoolId:2,schoolName:'신흥고',cat:'시설',title:'신흥고 기숙사 생활은 어떤가요?',body:'지방 아이인데 기숙사 비용과 주말 귀가 여부가 궁금합니다.',author:'수원아빠',date:'2024-11-05',ans:'기숙사는 2인 1실, 월 28만원(식비 포함)입니다. 시즌 중 귀가는 제한적이고 비시즌에는 격주 귀가 가능합니다.',ansDate:'2024-11-06'},
+  {id:3,schoolId:1,schoolName:'동성고',cat:'진학',title:'졸업 후 프로 지명 비율은?',body:'전국 명문이라고 들었는데 실제 프로 지명 비율이 궁금합니다.',author:'꿈많은아빠',date:'2024-10-28',ans:'최근 3년 매년 1~2명씩 프로 지명을 받고 있으며, 4년제 대학 진학률은 졸업생의 70% 이상입니다.',ansDate:'2024-10-29'},
+  {id:4,schoolId:3,schoolName:'덕인고',cat:'훈련',title:'덕인고 훈련 강도가 궁금해요',body:'학업 병행이 가능한지 여쭤봐도 될까요?',author:'목포학부모',date:'2024-10-15',ans:null,ansDate:null},
+  {id:5,schoolId:4,schoolName:'효천고',cat:'입학',title:'효천고는 투수만 키우나요?',body:'아이가 내야수인데 포지션별 기회를 고르게 주는지 궁금합니다.',author:'순천엄마',date:'2024-10-10',ans:'투수 육성이 강점이지만 타자도 균형 있게 육성합니다. 내야수 전담 코치가 수비·타격을 지도합니다.',ansDate:'2024-10-11'}
+];
+
+let curScreen = 'home', prevScreen = null;
+let favs = new Set();
+let filt = {reg:'전체',pos:'전체',grd:'전체'};
+let cPosFilt = '전체';
+let editVideoPlayerId = null;
+
+// ============ NAV ============
+function goS(s) {
+  document.getElementById('s-'+curScreen).classList.remove('active');
+  prevScreen = curScreen; curScreen = s;
+  document.getElementById('s-'+s).classList.add('active');
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  const bmap={home:'bn-home',players:'bn-players',schools:'bn-schools','sd':'bn-schools',qa:'bn-qa',admin:'bn-admin'};
+  if(bmap[s]) document.getElementById(bmap[s])?.classList.add('active');
+  window.scrollTo(0,0);
+  if(s==='players') renderPlayerList();
+  if(s==='coach') renderCoach();
+  if(s==='schools') renderSchools();
+  if(s==='qa') renderQA();
+  if(s==='admin') renderAdmPlayers();
+}
+function goBack(){goS(prevScreen||'home')}
+
+// ============ PHOTO UTILS ============
+function previewImg(input, previewId) {
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const el = document.getElementById(previewId);
+    el.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
+    el._imgSrc = e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function getImgSrc(el) { return el ? (el._imgSrc || null) : null; }
+
+function avatarBg(name) {
+  const colors=['#1a2744','#c0392b','#27ae60','#8e44ad','#2980b9','#e67e22','#16a085'];
+  let h=0; for(let c of name) h=c.charCodeAt(0)+h*31;
+  return colors[Math.abs(h)%colors.length];
+}
+
+function playerPhotoHtml(p, size=44, radius='50%') {
+  if(p.photo) return `<img src="${p.photo}" style="width:${size}px;height:${size}px;border-radius:${radius};object-fit:cover">`;
+  return `<div style="width:${size}px;height:${size}px;border-radius:${radius};background:${avatarBg(p.name)};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:${Math.round(size*0.4)}px;flex-shrink:0">${p.name[0]}</div>`;
+}
+
+function staffPhotoHtml(st, size=70) {
+  if(st.photo) return `<img src="${st.photo}" style="width:${size}px;height:${size}px;border-radius:${size/2}px;object-fit:cover">`;
+  return `<div style="width:${size}px;height:${size}px;border-radius:${size/2}px;background:${avatarBg(st.name)};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:${Math.round(size*.35)}px">${st.name[0]}</div>`;
+}
+
+// ============ HOME ============
+function renderHome() {
+  document.getElementById('homeRecent').innerHTML = players.slice(0,5).map(p=>`
+    <div class="pmini" onclick="openPD(${p.id})">
+      <div style="width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0">${playerPhotoHtml(p,44,'50%')}</div>
+      <div class="pmini-info"><div class="pmini-name">${p.name}</div><div class="pmini-sub">${p.school} · ${p.pos} · ${p.grade}</div></div>
+      <div class="pmini-stat">${p.hl}</div>
+    </div>`).join('');
+
+  document.getElementById('homeFeatured').innerHTML = schools.slice(0,3).map(s=>`
+    <div class="card" style="cursor:pointer" onclick="openSD(${s.id})" onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--sh2)'" onmouseleave="this.style.transform='';this.style.boxShadow=''">
+      <div class="card-bd" style="display:flex;gap:12px;align-items:center">
+        <div style="width:44px;height:44px;border-radius:10px;overflow:hidden;background:var(--gray2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">${s.logo?`<img src="${s.logo}" style="width:100%;height:100%;object-fit:cover">`:s.emoji}</div>
+        <div style="flex:1"><div style="font-weight:800;font-size:14px">${s.name}</div><div style="font-size:11px;color:var(--gray5);margin-top:2px">${s.region} · ${s.coach} 감독</div></div>
+        <span class="badge b-gray">선수 ${s.playerCnt}명</span>
+      </div>
+    </div>`).join('');
+}
+
+// ============ PLAYERS ============
+const regs=['전체','광주','전주','목포','순천','여수','나주','담양'];
+const poss=['전체','투수','포수','내야수','외야수'];
+const grds=['전체','고등','중등','대학'];
+
+function renderFilters(){
+  renderChips('fReg',regs,'reg');
+  renderChips('fPos',poss,'pos');
+  renderChips('fGrd',grds,'grd');
+  renderChips('cPos',['전체','투수','포수','내야수','외야수'],'cpos');
+}
+function renderChips(elId,items,type){
+  const el=document.getElementById(elId); if(!el) return;
+  el.innerHTML=items.map(v=>{
+    const on=type==='cpos'?v===cPosFilt:v===filt[type];
+    return `<button class="chip${on?' on':''}" onclick="${type==='cpos'?`setCPos('${v}')`:`setF('${type}','${v}')`}">${v}</button>`;
+  }).join('');
+}
+function setF(t,v){filt[t]=v;renderFilters();renderPlayerList()}
+function setCPos(v){cPosFilt=v;renderChips('cPos',['전체','투수','포수','내야수','외야수'],'cpos');renderCoachSearch()}
+
+function filtered(){
+  const pm={'내야수':['유격수','1루수','2루수','3루수','내야수'],'외야수':['외야수','중견수']};
+  return players.filter(p=>{
+    const rOk=filt.reg==='전체'||p.region===filt.reg;
+    const poOk=filt.pos==='전체'||(pm[filt.pos]?pm[filt.pos].includes(p.pos):p.pos===filt.pos);
+    const gOk=filt.grd==='전체'||(filt.grd==='고등'&&p.grade.startsWith('고'))||(filt.grd==='중등'&&p.grade.startsWith('중'));
+    return rOk&&poOk&&gOk;
+  });
+}
+
+function renderPlayerList(){
+  const list=filtered(), el=document.getElementById('playerList'); if(!el) return;
+  if(!list.length){el.innerHTML='<div style="text-align:center;padding:40px;color:var(--gray5)">조건에 맞는 선수가 없습니다</div>';return;}
+  el.innerHTML=list.map(p=>`
+    <div class="pcard" onclick="openPD(${p.id})">
+      <div class="pcard-inner">
+        <div style="width:62px;height:62px;border-radius:12px;overflow:hidden;flex-shrink:0">${playerPhotoHtml(p,62,'12px')}</div>
+        <div class="pcard-info">
+          <div class="pcard-name">${p.name}</div>
+          <div class="pcard-meta">${p.school} · ${p.pos} · ${p.grade} · ${p.region}</div>
+          <div class="pcard-stats">
+            <span class="sp b-pos">${p.pos}</span>
+            <span class="sp sp-h">${p.hl}</span>
+            <span class="sp">${p.h}cm / ${p.w}kg</span>
+          </div>
+        </div>
+        <button class="hbtn" onclick="event.stopPropagation();toggleFav(${p.id})">${favs.has(p.id)?'❤️':'🤍'}</button>
+      </div>
+    </div>`).join('');
+}
+
+// ============ PLAYER DETAIL ============
+function openPD(id){
+  const p=players.find(x=>x.id===id); if(!p) return;
+  const s=p.s24;
+  let statsHtml='';
+  if(p.pos==='투수') statsHtml=`
+    <div class="stats-grid">
+      <div class="sbox sbox-h"><div class="sbox-lbl">최고구속</div><div class="sbox-val">${s.speed}</div><div class="sbox-unit">km/h</div></div>
+      <div class="sbox"><div class="sbox-lbl">ERA</div><div class="sbox-val">${s.era}</div></div>
+      <div class="sbox"><div class="sbox-lbl">탈삼진</div><div class="sbox-val">${s.k}</div><div class="sbox-unit">K</div></div>
+      <div class="sbox"><div class="sbox-lbl">이닝</div><div class="sbox-val">${s.ip}</div><div class="sbox-unit">IP</div></div>
+    </div>`;
+  else if(p.pos==='포수') statsHtml=`
+    <div class="stats-grid">
+      <div class="sbox sbox-h"><div class="sbox-lbl">도루저지율</div><div class="sbox-val">${s.cs}</div></div>
+      <div class="sbox"><div class="sbox-lbl">타율</div><div class="sbox-val">${s.avg}</div></div>
+      <div class="sbox"><div class="sbox-lbl">타점</div><div class="sbox-val">${s.rbi}</div></div>
+      <div class="sbox"><div class="sbox-lbl">패스트볼</div><div class="sbox-val">${s.pb}</div></div>
+    </div>`;
+  else statsHtml=`
+    <div class="stats-grid">
+      <div class="sbox sbox-h"><div class="sbox-lbl">타율</div><div class="sbox-val">${s.avg}</div></div>
+      ${s.hr!=null?`<div class="sbox"><div class="sbox-lbl">홈런</div><div class="sbox-val">${s.hr}</div></div>`:''}
+      <div class="sbox"><div class="sbox-lbl">타점</div><div class="sbox-val">${s.rbi}</div></div>
+      ${s.ops?`<div class="sbox"><div class="sbox-lbl">OPS</div><div class="sbox-val">${s.ops}</div></div>`:''}
+      ${s.sb?`<div class="sbox"><div class="sbox-lbl">도루</div><div class="sbox-val">${s.sb}</div></div>`:''}
+    </div>`;
+
+  document.getElementById('pdContent').innerHTML=`
+    <div class="pd-header">
+      <div class="pd-top">
+        <div style="width:90px;height:90px;border-radius:16px;overflow:hidden;flex-shrink:0;border:3px solid rgba(255,255,255,.25)">${playerPhotoHtml(p,90,'14px')}</div>
+        <div>
+          <div class="pd-name">${p.name}</div>
+          <div class="pd-school">${p.school}</div>
+          <div class="pd-badges">
+            <span class="badge">${p.pos}</span><span class="badge">${p.grade}</span>
+            <span class="badge">${p.bat}</span><span class="badge">${p.region}</span>
+          </div>
+        </div>
+      </div>
+      <div class="phys-row">
+        <div class="phys-item"><div class="phys-lbl">키</div><div class="phys-val">${p.h}cm</div></div>
+        <div class="phys-item"><div class="phys-lbl">몸무게</div><div class="phys-val">${p.w}kg</div></div>
+        <div class="phys-item"><div class="phys-lbl">등번호</div><div class="phys-val">#${p.num}</div></div>
+      </div>
+    </div>
+
+    <div class="stitle">2024 시즌 기록</div>
+    ${statsHtml}
+    <div class="div"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div class="stitle" style="margin-bottom:0">플레이 영상</div>
+      <button class="btn btn-ghost btn-sm" onclick="openAddVideoModal(${p.id})">+ 영상 추가</button>
+    </div>
+    <div id="videoList-${p.id}">${renderVideos(p)}</div>
+
+    <div style="height:12px"></div>
+    <button id="favBtn-${p.id}" class="btn ${favs.has(p.id)?'btn-red':'btn-outline'} btn-block" onclick="toggleFav(${p.id});document.getElementById('favBtn-${p.id}').className='btn '+(favs.has(${p.id})?'btn-red':'btn-outline')+' btn-block';document.getElementById('favBtn-${p.id}').innerHTML=favs.has(${p.id})?'❤️ 관심 선수 담김':'🤍 관심 선수 담기'">
+      ${favs.has(p.id)?'❤️ 관심 선수 담김':'🤍 관심 선수 담기'}
+    </button>
+    <div style="height:8px"></div>
+    <button class="btn btn-outline btn-block" onclick="openSD(${p.schoolId})">🏫 ${p.school} 정보 보기</button>
+  `;
+  goS('pd');
+}
+
+function renderVideos(p){
+  if(!p.videos.length) return `<div style="text-align:center;padding:24px;color:var(--gray5);background:var(--gray1);border-radius:10px"><div style="font-size:28px;margin-bottom:8px">🎬</div><div style="font-size:13px;font-weight:700">등록된 영상이 없습니다</div><div style="font-size:11px;margin-top:4px">위 영상 추가 버튼으로 등록하세요</div></div>`;
+  return p.videos.map(v=>{
+    const ytId = extractYtId(v.url||v.ytId||'');
+    const thumbUrl = ytId ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` : '';
+    return `
+    <div class="vcard">
+      <div class="vthumb" onclick="playVideo(this,'${ytId}','${(v.url||'').replace(/'/g,'')}')" style="background:${thumbUrl?'#000':'#0f0f1a'}">
+        ${thumbUrl?`<img src="${thumbUrl}" style="width:100%;height:100%;object-fit:cover;opacity:.85" onerror="this.style.display='none'">`:''}
+        <div class="vthumb-overlay">
+          <div class="vplay">▶</div>
+        </div>
+        ${ytId?`<div class="vy-label">▶ YouTube</div>`:''}
+        <div class="vdate">${v.date}</div>
+      </div>
+      <div class="vinfo">
+        <div class="vtitle">${v.title}</div>
+        <div class="vtags">${v.tags.map(t=>`<span class="vtag">📌 ${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function extractYtId(url){
+  if(!url) return '';
+  const m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+  return m?m[1]:'';
+}
+
+function playVideo(thumb, ytId, url){
+  const overlay=thumb.querySelector('.vthumb-overlay');
+  if(ytId){
+    thumb.innerHTML=`<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" frameborder="0" allow="autoplay;encrypted-media" allowfullscreen style="width:100%;height:100%;border:none;position:absolute;inset:0"></iframe>`;
+  } else if(url){
+    thumb.innerHTML=`<video src="${url}" controls autoplay style="width:100%;height:100%;object-fit:contain;background:#000;position:absolute;inset:0"></video>`;
+  } else {
+    toast('등록된 영상 URL이 없습니다');
+  }
+}
+
+function openAddVideoModal(pid){
+  editVideoPlayerId=pid;
+  document.getElementById('videoUrl').value='';
+  document.getElementById('videoTitle').value='';
+  document.getElementById('videoTags').value='';
+  document.getElementById('videoDate').value='';
+  document.getElementById('addVideoModal').classList.add('open');
+}
+function addVideo(){
+  const url=document.getElementById('videoUrl').value.trim();
+  const title=document.getElementById('videoTitle').value.trim();
+  if(!title){toast('제목을 입력해주세요');return;}
+  const tags=document.getElementById('videoTags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  const date=document.getElementById('videoDate').value||'24.12';
+  const p=players.find(x=>x.id===editVideoPlayerId);
+  if(p){
+    p.videos.push({id:Date.now(),url,ytId:extractYtId(url),title,tags,date});
+    const vl=document.getElementById('videoList-'+p.id);
+    if(vl) vl.innerHTML=renderVideos(p);
+  }
+  closeMod('addVideoModal');
+  toast('✅ 영상이 등록되었습니다!');
+}
+
+function toggleFav(id){
+  if(favs.has(id)) favs.delete(id); else favs.add(id);
+  document.getElementById('favCount').textContent=`관심 선수 ${favs.size}명`;
+  if(curScreen==='players') renderPlayerList();
+  if(curScreen==='coach') renderCoach();
+}
+
+// ============ COACH ============
+function renderCoach(){
+  document.getElementById('favCount').textContent=`관심 선수 ${favs.size}명`;
+  const el=document.getElementById('favList');
+  if(!favs.size){
+    el.innerHTML=`<div style="text-align:center;padding:36px;color:var(--gray5)"><div style="font-size:38px;margin-bottom:10px">⭐</div><div style="font-weight:700">관심 선수를 추가해보세요</div><div style="font-size:12px;margin-top:5px">선수 프로필 ♡ 버튼으로 담을 수 있어요</div></div>`;
+  } else {
+    el.innerHTML=players.filter(p=>favs.has(p.id)).map(p=>`
+      <div class="pcard" onclick="openPD(${p.id})">
+        <div class="pcard-inner">
+          <div style="width:62px;height:62px;border-radius:12px;overflow:hidden;flex-shrink:0">${playerPhotoHtml(p,62,'12px')}</div>
+          <div class="pcard-info">
+            <div class="pcard-name">${p.name}</div>
+            <div class="pcard-meta">${p.school} · ${p.pos} · ${p.grade}</div>
+            <div class="pcard-stats"><span class="sp">${p.pos}</span><span class="sp sp-h">${p.hl}</span></div>
+          </div>
+          <button class="hbtn" onclick="event.stopPropagation();toggleFav(${p.id})">❤️</button>
+        </div>
+      </div>`).join('');
+  }
+  renderCoachSearch();
+}
+function renderCoachSearch(){
+  const el=document.getElementById('cSearchResult'); if(!el) return;
+  const pm={'내야수':['유격수','1루수','2루수','3루수','내야수'],'외야수':['외야수','중견수']};
+  const list=cPosFilt==='전체'?players:players.filter(p=>pm[cPosFilt]?pm[cPosFilt].includes(p.pos):p.pos===cPosFilt);
+  el.innerHTML=`<div class="card">${list.map(p=>`
+    <div class="pmini" onclick="openPD(${p.id})">
+      <div style="width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0">${playerPhotoHtml(p,44,'50%')}</div>
+      <div class="pmini-info"><div class="pmini-name">${p.name} <span style="font-size:10px;color:var(--gray5);font-weight:400">${p.pos}</span></div><div class="pmini-sub">${p.school} · ${p.grade}</div></div>
+      <div class="pmini-stat">${p.hl}</div>
+    </div>`).join('')}</div>`;
+}
+
+// ============ SCHOOLS ============
+function renderSchools(){
+  const selA=document.getElementById('cmpA'), selB=document.getElementById('cmpB');
+  const opts=`<option value="">학교 선택</option>`+schools.map(s=>`<option value="${s.id}">${s.name.replace('고등학교','고')}</option>`).join('');
+  selA.innerHTML=opts; selB.innerHTML=opts;
+  document.getElementById('schoolList').innerHTML=schools.map(s=>{
+    const f=s.fac;
+    const facItems=[{l:'전용구장',ok:f.stadium},{l:'실내연습장',ok:f.indoor},{l:'웨이트',ok:f.weight},{l:'기숙사',ok:f.dorm},{l:'불펜',ok:f.bullpen},{l:'피칭머신',ok:f.pitching},{l:'트레이너',ok:s.trainer}];
+    return `
+    <div class="scard" onclick="openSD(${s.id})">
+      <div class="scard-hd">
+        <div class="slogo">${s.logo?`<img src="${s.logo}" style="width:100%;height:100%;object-fit:cover">`:s.emoji}</div>
+        <div><div class="scard-name">${s.name}</div><div class="scard-sub">${s.region} · ${s.coach} 감독</div></div>
+      </div>
+      <div class="scard-grid">
+        <div class="si"><div class="si-l">선수단</div><div class="si-v">${s.playerCnt}명</div></div>
+        <div class="si"><div class="si-l">월 회비</div><div class="si-v">${s.fee}</div></div>
+        <div class="si"><div class="si-l">코치진</div><div class="si-v">${s.coachCnt}명</div></div>
+        <div class="si"><div class="si-l">창단</div><div class="si-v">${s.founded}년</div></div>
+      </div>
+      <div class="fac-row">${facItems.map(x=>`<span class="fac-t ${x.ok?'fac-y':'fac-n'}">${x.ok?'✓':'✗'} ${x.l}</span>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderCmp(){
+  const aId=+document.getElementById('cmpA').value, bId=+document.getElementById('cmpB').value;
+  const el=document.getElementById('cmpResult');
+  if(!aId||!bId||aId===bId){el.innerHTML='';return;}
+  const a=schools.find(s=>s.id===aId), b=schools.find(s=>s.id===bId);
+  const rows=[
+    {l:'선수단',va:a.playerCnt+'명',vb:b.playerCnt+'명'},
+    {l:'월 회비',va:a.fee,vb:b.fee},
+    {l:'코치진',va:a.coachCnt+'명',vb:b.coachCnt+'명'},
+    {l:'창단',va:a.founded+'년',vb:b.founded+'년'},
+    {l:'전용구장',va:a.fac.stadium,vb:b.fac.stadium,fac:true},
+    {l:'실내연습장',va:a.fac.indoor,vb:b.fac.indoor,fac:true},
+    {l:'웨이트',va:a.fac.weight,vb:b.fac.weight,fac:true},
+    {l:'기숙사',va:a.fac.dorm,vb:b.fac.dorm,fac:true},
+    {l:'불펜',va:a.fac.bullpen,vb:b.fac.bullpen,fac:true},
+    {l:'피칭머신',va:a.fac.pitching,vb:b.fac.pitching,fac:true},
+    {l:'트레이너',va:a.trainer,vb:b.trainer,fac:true},
+    {l:'영양사',va:a.nutr,vb:b.nutr,fac:true},
+  ];
+  const an=a.name.replace('등학교','').replace(' ','');
+  const bn=b.name.replace('등학교','').replace(' ','');
+  el.innerHTML=`
+    <div class="cmp-table">
+      <div class="cmp-th"><div>항목</div><div>${an}</div><div>${bn}</div></div>
+      ${rows.map(r=>r.fac?`
+        <div class="cmp-r">
+          <div class="cmp-lbl">${r.l}</div>
+          <div style="color:${r.va?'var(--green)':'var(--gray4)'};font-weight:700">${r.va?'✓ 있음':'✗ 없음'}</div>
+          <div style="color:${r.vb?'var(--green)':'var(--gray4)'};font-weight:700">${r.vb?'✓ 있음':'✗ 없음'}</div>
+        </div>`:
+        `<div class="cmp-r"><div class="cmp-lbl">${r.l}</div><div style="font-weight:700">${r.va}</div><div style="font-weight:700">${r.vb}</div></div>`
+      ).join('')}
+    </div>`;
+}
+
+// ============ SCHOOL DETAIL ============
+function openSD(id){
+  const s=schools.find(x=>x.id===id); if(!s) return;
+  const f=s.fac;
+  const facItems=[{l:'전용 야구장',ok:f.stadium},{l:'실내 연습장',ok:f.indoor},{l:'웨이트 시설',ok:f.weight},{l:'기숙사',ok:f.dorm},{l:'불펜 마운드',ok:f.bullpen},{l:'피칭머신',ok:f.pitching},{l:'트레이너 상주',ok:s.trainer},{l:'영양사 배치',ok:s.nutr}];
+  const sPlayers=players.filter(p=>p.schoolId===id);
+  const staffHtml=s.staff.map(st=>`
+    <div class="coach-profile-card">
+      <div class="cp-top">
+        <div style="width:70px;height:70px;border-radius:14px;overflow:hidden;flex-shrink:0">${staffPhotoHtml(st,70)}</div>
+        <div>
+          <div class="cp-name">${st.name}</div>
+          <div class="cp-role">${st.role}</div>
+          <span class="badge b-navy">${st.role}</span>
+        </div>
+      </div>
+      <div class="cp-career">
+        <div class="cp-career-title">경 력</div>
+        ${st.career.map(c=>`
+          <div class="career-item">
+            <div class="career-dot"></div>
+            <div><div class="career-yr">${c.yr}</div><div class="career-desc">${c.desc}</div></div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  document.getElementById('sdContent').innerHTML=`
+    <div class="sdh">
+      <div class="sdh-logo">${s.logo?`<img src="${s.logo}" style="width:100%;height:100%;object-fit:cover;border-radius:11px">`:s.emoji}</div>
+      <div class="sdh-name">${s.name}</div>
+      <div class="sdh-meta">${s.region} · 창단 ${s.founded}년</div>
+      <div class="sdh-stats">
+        <div class="sdh-s"><div class="sdh-sv">${s.playerCnt}</div><div class="sdh-sl">선수</div></div>
+        <div class="sdh-s"><div class="sdh-sv">${s.coachCnt}</div><div class="sdh-sl">코치</div></div>
+        <div class="sdh-s"><div class="sdh-sv">${s.fee}</div><div class="sdh-sl">월 회비</div></div>
+      </div>
+    </div>
+
+    <div class="card"><div class="card-bd">
+      <div class="stitle">소개</div>
+      <p style="font-size:14px;line-height:1.75;color:var(--gray7)">${s.intro}</p>
+      <div class="div"></div>
+      <div class="stitle">주요 성적</div>
+      <p style="font-size:13px;line-height:1.8;color:var(--gray7)">${s.record.replace(/\//g,'<br>')}</p>
+      <div class="div"></div>
+      <div class="stitle">진학 실적</div>
+      <p style="font-size:13px;line-height:1.8;color:var(--gray7);white-space:pre-line">${s.promo}</p>
+    </div></div>
+
+    <div class="card"><div class="card-bd">
+      <div class="stitle">시설 현황</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${facItems.map(x=>`<span class="fac-t ${x.ok?'fac-y':'fac-n'}">${x.ok?'✓':'✗'} ${x.l}</span>`).join('')}
+      </div>
+    </div></div>
+
+    <div class="stitle">코칭스태프</div>
+    ${staffHtml}
+
+    ${sPlayers.length?`
+    <div class="stitle">소속 선수 (${sPlayers.length}명)</div>
+    <div class="card">${sPlayers.map(p=>`
+      <div class="pmini" onclick="openPD(${p.id})">
+        <div style="width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0">${playerPhotoHtml(p,44,'50%')}</div>
+        <div class="pmini-info"><div class="pmini-name">${p.name}</div><div class="pmini-sub">${p.pos} · ${p.grade}</div></div>
+        <div class="pmini-stat">${p.hl}</div>
+      </div>`).join('')}</div>`:''}
+
+    <button class="btn btn-outline btn-block" onclick="goBack()">← 학교 목록으로</button>
+  `;
+  goS('sd');
+}
+
+// ============ QA ============
+function renderQA(){
+  const el=document.getElementById('qaList');
+  el.innerHTML=qaData.map(q=>`
+    <div class="qa-item">
+      <div class="qa-q">
+        <div class="qa-qh"><span class="badge b-navy">${q.cat}</span><span class="badge b-gray">${q.schoolName}</span></div>
+        <div class="qa-qt">${q.title}</div>
+        <div class="qa-qm">${q.author} · ${q.date}</div>
+      </div>
+      ${q.ans?`
+      <div class="qa-a">
+        <div class="qa-ah"><span style="font-size:14px">🏫</span><span class="qa-aschool">${q.schoolName} 공식 답변</span><span class="qa-qm" style="margin-left:auto">${q.ansDate}</span></div>
+        <div class="qa-atext">${q.ans}</div>
+      </div>`:`
+      <div class="qa-a" style="background:var(--gray1)">
+        <div style="font-size:12px;color:var(--gray5);text-align:center;padding:4px">⏳ 학교 측 답변 대기 중</div>
+      </div>`}
+    </div>`).join('');
+  const sel=document.getElementById('qaSchool');
+  sel.innerHTML=schools.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+}
+function openQAModal(){document.getElementById('qaModal').classList.add('open')}
+function submitQA(){
+  const t=document.getElementById('qaTitle').value.trim();
+  if(!t){toast('제목을 입력해주세요');return;}
+  const sId=+document.getElementById('qaSchool').value;
+  const sc=schools.find(x=>x.id===sId);
+  qaData.unshift({id:Date.now(),schoolId:sId,schoolName:sc.name.replace('등학교','고').split(' ')[1]||sc.name,cat:'입학',title:t,body:document.getElementById('qaBody').value,author:'익명학부모',date:new Date().toISOString().slice(0,10),ans:null,ansDate:null});
+  closeMod('qaModal');
+  renderQA();
+  toast('✅ 질문이 등록되었습니다!');
+}
+
+// ============ ADMIN ============
+function admTab(t,el){
+  document.querySelectorAll('.adm-tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.adm-panel').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('adm-'+t).classList.add('on');
+  if(t==='players') renderAdmPlayers();
+  if(t==='staff') renderAdmStaff();
+  if(t==='qa') renderAdmQA();
+}
+
+function renderAdmPlayers(){
+  const el=document.getElementById('admPlayerList'); if(!el) return;
+  const myPlayers=players.filter(p=>p.schoolId===1);
+  el.innerHTML=myPlayers.map(p=>`
+    <div class="ap-row">
+      <div class="ap-num">${p.num}</div>
+      <div style="width:36px;height:36px;border-radius:8px;overflow:hidden;flex-shrink:0">${playerPhotoHtml(p,36,'8px')}</div>
+      <div class="ap-info"><div class="ap-name">${p.name}</div><div class="ap-meta">${p.pos} · ${p.grade} · ${p.h}cm</div></div>
+      <div class="ap-btns">
+        <button class="btn btn-outline btn-sm" onclick="openPD(${p.id})">보기</button>
+        <button class="btn btn-ghost btn-sm" onclick="openAddVideoModal(${p.id});goS('pd')">영상</button>
+        <button class="btn btn-ghost btn-sm" onclick="uploadPlayerPhoto(${p.id})">📷</button>
+        <button class="btn btn-ghost btn-sm" onclick="delPlayer(${p.id})">삭제</button>
+      </div>
+    </div>`).join('');
+}
+
+function uploadPlayerPhoto(pid){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='image/*';
+  inp.onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      const p=players.find(x=>x.id===pid);
+      if(p){p.photo=ev.target.result;}
+      renderAdmPlayers();
+      toast('✅ 프로필 사진이 업데이트되었습니다!');
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+function renderAdmStaff(){
+  const s=schools.find(x=>x.id===1);
+  const el=document.getElementById('admStaffList'); if(!el) return;
+  el.innerHTML=s.staff.map(st=>`
+    <div class="coach-profile-card">
+      <div class="cp-top">
+        <div style="position:relative;flex-shrink:0">
+          <div style="width:70px;height:70px;border-radius:14px;overflow:hidden">${staffPhotoHtml(st,70)}</div>
+          <div style="position:absolute;bottom:2px;right:2px;width:22px;height:22px;background:var(--navy);border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;color:#fff" onclick="uploadStaffPhoto(${st.id})">✏️</div>
+        </div>
+        <div style="flex:1">
+          <div class="cp-name">${st.name}</div>
+          <div class="cp-role">${st.role}</div>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <button class="btn btn-outline btn-sm" onclick="editStaff(${st.id})">경력 수정</button>
+            <button class="btn btn-ghost btn-sm" onclick="delStaff(${st.id})">삭제</button>
+          </div>
+        </div>
+      </div>
+      <div class="cp-career">
+        <div class="cp-career-title">경 력</div>
+        ${st.career.map(c=>`<div class="career-item"><div class="career-dot"></div><div><div class="career-yr">${c.yr}</div><div class="career-desc">${c.desc}</div></div></div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function uploadStaffPhoto(sid){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='image/*';
+  inp.onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      const sc=schools.find(x=>x.id===1);
+      const st=sc.staff.find(x=>x.id===sid);
+      if(st) st.photo=ev.target.result;
+      renderAdmStaff();
+      toast('✅ 프로필 사진이 업데이트되었습니다!');
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+function editStaff(sid){
+  const sc=schools.find(x=>x.id===1);
+  const st=sc.staff.find(x=>x.id===sid);
+  if(!st) return;
+  const txt=st.career.map(c=>`${c.yr} | ${c.desc}`).join('\n');
+  const newTxt=prompt('경력 수정 (형식: 연도 | 내용):\n\n',txt);
+  if(newTxt===null) return;
+  st.career=newTxt.split('\n').filter(l=>l.trim()).map(l=>{const[yr,...rest]=l.split('|');return{yr:yr.trim(),desc:rest.join('|').trim()}});
+  renderAdmStaff();
+  toast('✅ 경력이 수정되었습니다!');
+}
+
+function delStaff(sid){
+  if(!confirm('삭제하시겠습니까?')) return;
+  const sc=schools.find(x=>x.id===1);
+  sc.staff=sc.staff.filter(x=>x.id!==sid);
+  renderAdmStaff();
+  toast('🗑️ 삭제되었습니다');
+}
+
+function openAddStaffModal(){
+  document.getElementById('nsName').value='';
+  document.getElementById('nsCareer').value='';
+  document.getElementById('nsPhotoPreview').innerHTML='👤';
+  document.getElementById('nsPhotoPreview')._imgSrc=null;
+  document.getElementById('addStaffModal').classList.add('open');
+}
+function addStaff(){
+  const name=document.getElementById('nsName').value.trim();
+  if(!name){toast('이름을 입력해주세요');return;}
+  const role=document.getElementById('nsRole').value;
+  const careerTxt=document.getElementById('nsCareer').value;
+  const career=careerTxt.split('\n').filter(l=>l.trim()).map(l=>{const[yr,...rest]=l.split('|');return{yr:yr.trim(),desc:rest.join('|').trim()||l.trim()}});
+  const photoEl=document.getElementById('nsPhotoPreview');
+  const sc=schools.find(x=>x.id===1);
+  sc.staff.push({id:Date.now(),name,role,photo:photoEl._imgSrc||null,career});
+  closeMod('addStaffModal');
+  renderAdmStaff();
+  toast(`✅ ${name} ${role}가 등록되었습니다!`);
+}
+
+function renderAdmQA(){
+  const myQA=qaData.filter(q=>q.schoolId===1);
+  const el=document.getElementById('admQAList'); if(!el) return;
+  if(!myQA.length){el.innerHTML='<div style="text-align:center;padding:30px;color:var(--gray5)">우리 학교 관련 질문이 없습니다</div>';return;}
+  el.innerHTML=myQA.map(q=>`
+    <div class="card" style="margin-bottom:10px">
+      <div class="card-bd">
+        <div style="font-weight:700;font-size:14px;margin-bottom:3px">${q.title}</div>
+        <div style="font-size:12px;color:var(--gray5);margin-bottom:10px">${q.author} · ${q.date}</div>
+        ${q.ans?`
+          <div style="background:#f4f6fb;border-radius:8px;padding:10px;margin-bottom:8px">
+            <div style="font-size:11px;color:var(--navy);font-weight:700;margin-bottom:4px">✅ 답변 완료 · ${q.ansDate}</div>
+            <div style="font-size:13px;color:var(--gray7)">${q.ans}</div>
+          </div>
+          <button class="btn btn-ghost btn-sm btn-block" onclick="editQAAnswer(${q.id})">✏️ 답변 수정</button>
+        `:`
+          <textarea class="fi fi-ta" id="ans_${q.id}" placeholder="공식 답변을 입력해주세요..."></textarea>
+          <button class="btn btn-primary btn-sm btn-block" style="margin-top:7px" onclick="submitAdmAnswer(${q.id})">답변 등록</button>
+        `}
+      </div>
+    </div>`).join('');
+}
+function submitAdmAnswer(qId){
+  const txt=document.getElementById('ans_'+qId)?.value.trim();
+  if(!txt){toast('답변을 입력해주세요');return;}
+  const q=qaData.find(x=>x.id===qId);
+  if(q){q.ans=txt;q.ansDate=new Date().toISOString().slice(0,10);}
+  renderAdmQA();
+  toast('✅ 답변이 등록되었습니다!');
+}
+function editQAAnswer(qId){
+  const q=qaData.find(x=>x.id===qId);
+  if(q){q.ans=null;q.ansDate=null;}
+  renderAdmQA();
+}
+
+function openAddPlayerModal(){
+  document.getElementById('npName').value='';
+  document.getElementById('npNum').value='';
+  document.getElementById('npH').value='';
+  document.getElementById('npW').value='';
+  document.getElementById('npPhotoPreview').innerHTML='📷';
+  document.getElementById('npPhotoPreview')._imgSrc=null;
+  document.getElementById('addPlayerModal').classList.add('open');
+}
+function addPlayer(){
+  const name=document.getElementById('npName').value.trim();
+  if(!name){toast('이름을 입력해주세요');return;}
+  const photoEl=document.getElementById('npPhotoPreview');
+  players.push({
+    id:Date.now(), name, school:'광주 동성고', schoolId:1,
+    pos:document.getElementById('npPos').value,
+    grade:document.getElementById('npGrade').value,
+    region:'광주', num:parseInt(document.getElementById('npNum').value)||99,
+    h:parseInt(document.getElementById('npH').value)||175,
+    w:parseInt(document.getElementById('npW').value)||70,
+    bat:document.getElementById('npBat').value, hl:'신규 등록',
+    photo:photoEl._imgSrc||null,
+    s24:{avg:'-',hr:0,rbi:0,ops:'-'}, videos:[]
+  });
+  closeMod('addPlayerModal');
+  renderAdmPlayers();
+  toast(`✅ ${name} 선수가 등록되었습니다!`);
+}
+function delPlayer(id){
+  if(!confirm('정말 삭제하시겠습니까?')) return;
+  const i=players.findIndex(p=>p.id===id);
+  if(i!==-1) players.splice(i,1);
+  renderAdmPlayers();
+  toast('🗑️ 선수가 삭제되었습니다');
+}
+
+// ============ MODAL / TOAST ============
+function closeMod(id,e){
+  if(!e||e.target===document.getElementById(id)||e.target.classList.contains('mclose'))
+    document.getElementById(id).classList.remove('open');
+}
+function toast(msg){
+  const el=document.getElementById('toastEl');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ============ INIT ============
+renderFilters();
+renderHome();
+renderSchools();
+renderQA();
+renderAdmPlayers();
+renderAdmStaff();
+</script>
+</body>
+</html>
