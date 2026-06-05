@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>전라야구 스카우팅 플랫폼</title>
+<title>베이스로드 - 학생야구 진학정보 플랫폼</title>
 <style>
 :root{--navy:#1a2744;--navy2:#243460;--red:#c0392b;--gold:#e8a020;--green:#27ae60;--gray1:#f8f9fa;--gray2:#e9ecef;--gray3:#dee2e6;--gray4:#ced4da;--gray5:#adb5bd;--gray6:#6c757d;--gray7:#495057;--gray8:#343a40;--white:#fff;--sh1:0 1px 4px rgba(0,0,0,.1);--sh2:0 4px 16px rgba(0,0,0,.13);--sh3:0 8px 32px rgba(0,0,0,.18);--r:12px;--r2:8px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -290,37 +290,66 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun 
   <a class="nav-logo" onclick="goS('home')">
     <div class="nav-logo-icon">⚾</div>
     <div>
-      <div class="nav-logo-text">전라야구</div>
-      <div class="nav-logo-sub">스카우팅 플랫폼</div>
+      <div class="nav-logo-text">베이스로드</div>
+      <div class="nav-logo-sub">학생야구 진학정보 플랫폼</div>
     </div>
   </a>
   <div class="nav-right">
-    <button class="nav-btn" onclick="goS('coach')">감독·스카우트</button>
-    <button class="nav-btn admin-mode" onclick="goS('admin')">⚙ 관리자</button>
+    <button class="nav-btn" onclick="goS('admin')">⚙ 학교 관리자</button>
+    <button class="nav-btn" style="background:rgba(255,255,255,.07);font-size:11px;color:rgba(255,255,255,.6)" onclick="goS('coach')">스카우트</button>
   </div>
 </nav>
 
 <!-- ===== HOME ===== -->
 <div class="screen active" id="s-home">
   <div class="hero">
-    <div class="hero-tag">전라도 야구 유망주 발굴</div>
-    <h1>중·고·대 선수를<br>한눈에 찾아보세요</h1>
-    <p>선수 기록·영상·신체 정보와 학교 환경을<br>통합 제공하는 야구 스카우팅 플랫폼</p>
+    <div class="hero-tag">전국 학생야구 진학정보 플랫폼</div>
+    <h1>우리 아이에게 맞는<br>야구부 학교를 찾아보세요</h1>
+    <p>학교 시설·회비·기숙사·진학실적을 한눈에 비교하고<br>선배 학부모의 생생한 Q&A까지 확인하세요</p>
     <div class="hero-search">
-      <input type="text" id="heroQ" placeholder="선수 이름, 학교, 포지션…">
-      <button onclick="goS('players')">검색</button>
+      <input type="text" id="heroQ" placeholder="학교 이름, 지역, 시설 조건 검색…">
+      <button onclick="goS('schools')">검색</button>
     </div>
   </div>
-  <div class="entry-grid">
-    <div class="entry-card" onclick="goS('players')"><div class="ec-i">🏃</div><div class="ec-t">선수 찾기</div><div class="ec-s">지역·포지션 필터</div></div>
-    <div class="entry-card" onclick="goS('coach')"><div class="ec-i">📋</div><div class="ec-t">감독·스카우트</div><div class="ec-s">관심 선수 관리</div></div>
-    <div class="entry-card" onclick="goS('schools')"><div class="ec-i">🏫</div><div class="ec-t">학교 정보</div><div class="ec-s">시설·환경 비교</div></div>
-    <div class="entry-card" onclick="goS('qa')"><div class="ec-i">💬</div><div class="ec-t">진학 Q&A</div><div class="ec-s">학부모 커뮤니티</div></div>
+
+  <!-- 타겟별 진입 배너 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+    <div style="background:#fff;border-radius:10px;padding:12px 8px;text-align:center;box-shadow:var(--sh1);cursor:pointer;border-bottom:3px solid var(--navy)" onclick="goS('schools')">
+      <div style="font-size:22px;margin-bottom:5px">👨‍👩‍👦</div>
+      <div style="font-size:12px;font-weight:800;color:var(--navy)">학부모</div>
+      <div style="font-size:10px;color:var(--gray5);margin-top:2px">학교 비교·진학</div>
+    </div>
+    <div style="background:#fff;border-radius:10px;padding:12px 8px;text-align:center;box-shadow:var(--sh1);cursor:pointer;border-bottom:3px solid var(--red)" onclick="goS('players')">
+      <div style="font-size:22px;margin-bottom:5px">⚾</div>
+      <div style="font-size:12px;font-weight:800;color:var(--red)">선수·학생</div>
+      <div style="font-size:10px;color:var(--gray5);margin-top:2px">내 프로필 등록</div>
+    </div>
+    <div style="background:#fff;border-radius:10px;padding:12px 8px;text-align:center;box-shadow:var(--sh1);cursor:pointer;border-bottom:3px solid var(--gold)" onclick="goS('admin')">
+      <div style="font-size:22px;margin-bottom:5px">🏫</div>
+      <div style="font-size:12px;font-weight:800;color:#b87800">학교·코치</div>
+      <div style="font-size:10px;color:var(--gray5);margin-top:2px">학교 정보 등록</div>
+    </div>
   </div>
-  <div class="stitle">최근 등록 유망주</div>
-  <div class="card" id="homeRecent"></div>
-  <div class="stitle" style="margin-top:14px">주목 학교</div>
+
+  <div class="entry-grid">
+    <div class="entry-card" onclick="goS('schools')"><div class="ec-i">🏫</div><div class="ec-t">학교 비교</div><div class="ec-s">시설·회비·기숙사</div></div>
+    <div class="entry-card" onclick="goS('qa')"><div class="ec-i">💬</div><div class="ec-t">진학 Q&A</div><div class="ec-s">학부모 커뮤니티</div></div>
+    <div class="entry-card" onclick="goS('players')"><div class="ec-i">🏃</div><div class="ec-t">선수 프로필</div><div class="ec-s">기록·영상 정보</div></div>
+    <div class="entry-card" onclick="goS('coach')" style="border:1.5px dashed var(--gray3)"><div class="ec-i" style="font-size:20px">🔍</div><div class="ec-t" style="font-size:12px;color:var(--gray6)">스카우트</div><div class="ec-s">선수 검색·관리</div></div>
+  </div>
+  <div class="stitle">주목 학교</div>
   <div id="homeFeatured"></div>
+  <div class="stitle" style="margin-top:14px">최근 등록 선수</div>
+  <div class="card" id="homeRecent"></div>
+
+  <!-- 스카우트 진입 - 하단 작게 -->
+  <div style="margin-top:18px;padding:13px 15px;background:#fff;border-radius:var(--r);box-shadow:var(--sh1);display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="goS('coach')">
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--gray6)">감독·스카우트 전용</div>
+      <div style="font-size:11px;color:var(--gray5);margin-top:2px">선수 검색 및 관심 선수 관리</div>
+    </div>
+    <span style="font-size:12px;color:var(--gray5);font-weight:600">입장 →</span>
+  </div>
 </div>
 
 <!-- ===== PLAYERS ===== -->
@@ -344,6 +373,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun 
 
 <!-- ===== COACH ===== -->
 <div class="screen" id="s-coach">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+    <button class="back" onclick="goBack()" style="margin-bottom:0">←</button>
+    <div style="font-size:16px;font-weight:800;color:var(--navy)">감독·스카우트 전용</div>
+    <span class="badge b-gray" style="margin-left:auto;font-size:10px">베타</span>
+  </div>
   <div class="coach-hd">
     <div class="coach-photo-wrap">
       <div class="coach-photo" id="coachNavPhoto"><span>👨‍💼</span></div>
@@ -469,10 +503,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun 
 <!-- BOTTOM NAV -->
 <nav class="bnav">
   <button class="bnav-item active" id="bn-home" onclick="goS('home')"><span class="bni">🏠</span><span>홈</span></button>
+  <button class="bnav-item" id="bn-schools" onclick="goS('schools')"><span class="bni">🏫</span><span>학교비교</span></button>
+  <button class="bnav-item" id="bn-qa" onclick="goS('qa')"><span class="bni">💬</span><span>진학Q&A</span></button>
   <button class="bnav-item" id="bn-players" onclick="goS('players')"><span class="bni">🏃</span><span>선수</span></button>
-  <button class="bnav-item" id="bn-schools" onclick="goS('schools')"><span class="bni">🏫</span><span>학교</span></button>
-  <button class="bnav-item" id="bn-qa" onclick="goS('qa')"><span class="bni">💬</span><span>Q&A</span></button>
-  <button class="bnav-item" id="bn-admin" onclick="goS('admin')"><span class="bni">⚙️</span><span>관리</span></button>
+  <button class="bnav-item" id="bn-admin" onclick="goS('admin')"><span class="bni">⚙️</span><span>관리자</span></button>
 </nav>
 
 <!-- MODALS -->
@@ -642,7 +676,7 @@ function goS(s) {
   prevScreen = curScreen; curScreen = s;
   document.getElementById('s-'+s).classList.add('active');
   document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
-  const bmap={home:'bn-home',players:'bn-players',schools:'bn-schools','sd':'bn-schools',qa:'bn-qa',admin:'bn-admin'};
+  const bmap={home:'bn-home',players:'bn-players',schools:'bn-schools',sd:'bn-schools',qa:'bn-qa',admin:'bn-admin',coach:'',pd:'bn-players'};
   if(bmap[s]) document.getElementById(bmap[s])?.classList.add('active');
   window.scrollTo(0,0);
   if(s==='players') renderPlayerList();
